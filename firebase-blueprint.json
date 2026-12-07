@@ -1,0 +1,296 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Public/academic profile of a registered student in Victory Institute.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the student",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "grade": {
+          "type": "string",
+          "description": "Selected class grade from Grade 6 to Grade 11",
+          "enum": ["Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11"],
+          "maxLength": 20
+        },
+        "medium": {
+          "type": "string",
+          "description": "Selected language medium",
+          "enum": ["Tamil", "English"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of registration"
+        }
+      },
+      "required": ["uid", "fullName", "grade", "medium", "createdAt"]
+    },
+    "StudentPrivate": {
+      "title": "StudentPrivate",
+      "description": "Isolated PII for a student including WhatsApp number.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "Student WhatsApp number for password recovery and reminders",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["uid", "whatsapp", "createdAt"]
+    },
+    "ClassMaterial": {
+      "title": "ClassMaterial",
+      "description": "Lesson, Assignment, or Exam Question uploaded by the teacher for a specific grade and medium.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "description": "UID of the teacher who uploaded the material",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the lesson, assignment, or exam",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed instructions or content",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "category": {
+          "type": "string",
+          "description": "Type of material",
+          "enum": ["lesson", "assignment", "exam"],
+          "maxLength": 20
+        },
+        "grade": {
+          "type": "string",
+          "description": "Target grade",
+          "enum": ["Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11"],
+          "maxLength": 20
+        },
+        "medium": {
+          "type": "string",
+          "description": "Target medium",
+          "enum": ["Tamil", "English"],
+          "maxLength": 20
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject name",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Due date or exam date string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["authorUid", "title", "description", "category", "grade", "medium", "subject", "dueDate", "createdAt"]
+    },
+    "ZoomSession": {
+      "title": "ZoomSession",
+      "description": "Scheduled Zoom link for a specific grade, medium, and subject.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "description": "Teacher UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grade": {
+          "type": "string",
+          "enum": ["Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11"],
+          "maxLength": 20
+        },
+        "medium": {
+          "type": "string",
+          "enum": ["Tamil", "English"],
+          "maxLength": 20
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "scheduleTime": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "zoomUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["authorUid", "grade", "medium", "subject", "scheduleTime", "zoomUrl", "createdAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Attendance entry logged when a student joins a Zoom link.",
+      "type": "object",
+      "properties": {
+        "studentUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "grade": {
+          "type": "string",
+          "enum": ["Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11"],
+          "maxLength": 20
+        },
+        "medium": {
+          "type": "string",
+          "enum": ["Tamil", "English"],
+          "maxLength": 20
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["studentUid", "studentName", "grade", "medium", "dateKey", "subject", "createdAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Monthly fee payment record with AI slip verification details.",
+      "type": "object",
+      "properties": {
+        "studentUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "grade": {
+          "type": "string",
+          "enum": ["Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11"],
+          "maxLength": 20
+        },
+        "medium": {
+          "type": "string",
+          "enum": ["Tamil", "English"],
+          "maxLength": 20
+        },
+        "monthIndex": {
+          "type": "integer",
+          "description": "0 for January through 11 for December"
+        },
+        "monthName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 30
+        },
+        "amount": {
+          "type": "number"
+        },
+        "referenceNo": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["verified", "rejected"],
+          "maxLength": 20
+        },
+        "aiSummary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["studentUid", "studentName", "grade", "medium", "monthIndex", "monthName", "amount", "referenceNo", "status", "aiSummary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Public student profile keyed by UID."
+    },
+    "/students/{studentId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/StudentPrivate" },
+      "description": "Isolated PII subcollection for student WhatsApp contact."
+    },
+    "/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/ClassMaterial" },
+      "description": "Lessons, assignments, and exam questions uploaded by teachers."
+    },
+    "/zoomSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ZoomSession" },
+      "description": "Scheduled Zoom classes per grade and medium."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily Zoom attendance logs for students."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Verified monthly tuition fee slip records."
+    }
+  }
+}

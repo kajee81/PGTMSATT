@@ -1,0 +1,6 @@
+{
+  "name": "Victory Institute",
+  "description": "Tamil & English Medium Smart Learning Portal for Grades 6–11 with Live Zoom Attendance & AI Monthly Payment Slip Verification.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

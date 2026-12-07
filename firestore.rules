@@ -1,0 +1,281 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 & Phase 4.1: Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'kageepan2mail@gmail.com'
+      );
+    }
+
+    function isValidGrade(grade) {
+      return grade is string && grade.size() <= 20 &&
+        grade in ['Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11'];
+    }
+
+    function isValidMedium(medium) {
+      return medium is string && medium.size() <= 20 &&
+        medium in ['Tamil', 'English'];
+    }
+
+    // Validation Blueprints
+    function isValidStudentProfile(data) {
+      return data.keys().hasAll(['uid', 'fullName', 'grade', 'medium', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'fullName', 'grade', 'medium', 'createdAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        isValidGrade(data.grade) &&
+        isValidMedium(data.medium) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidStudentPrivate(data) {
+      return data.keys().hasAll(['uid', 'whatsapp', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'whatsapp', 'createdAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.whatsapp is string && data.whatsapp.size() >= 8 && data.whatsapp.size() <= 20 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidClassMaterial(data) {
+      return data.keys().hasAll(['authorUid', 'title', 'description', 'category', 'grade', 'medium', 'subject', 'dueDate', 'createdAt']) &&
+        data.keys().hasOnly(['authorUid', 'title', 'description', 'category', 'grade', 'medium', 'subject', 'dueDate', 'createdAt']) &&
+        data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        data.authorUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 200 &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 2000 &&
+        data.category is string && data.category.size() <= 20 && data.category in ['lesson', 'assignment', 'exam'] &&
+        isValidGrade(data.grade) &&
+        isValidMedium(data.medium) &&
+        data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 100 &&
+        data.dueDate is string && data.dueDate.size() <= 40 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidZoomSession(data) {
+      return data.keys().hasAll(['authorUid', 'grade', 'medium', 'subject', 'scheduleTime', 'zoomUrl', 'createdAt']) &&
+        data.keys().hasOnly(['authorUid', 'grade', 'medium', 'subject', 'scheduleTime', 'zoomUrl', 'createdAt']) &&
+        data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        data.authorUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        isValidGrade(data.grade) &&
+        isValidMedium(data.medium) &&
+        data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 100 &&
+        data.scheduleTime is string && data.scheduleTime.size() >= 2 && data.scheduleTime.size() <= 100 &&
+        data.zoomUrl is string && data.zoomUrl.size() >= 8 && data.zoomUrl.size() <= 500 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAttendanceRecord(data) {
+      return data.keys().hasAll(['studentUid', 'studentName', 'grade', 'medium', 'dateKey', 'subject', 'createdAt']) &&
+        data.keys().hasOnly(['studentUid', 'studentName', 'grade', 'medium', 'dateKey', 'subject', 'createdAt']) &&
+        data.studentUid is string && data.studentUid.size() >= 1 && data.studentUid.size() <= 128 &&
+        data.studentUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100 &&
+        isValidGrade(data.grade) &&
+        isValidMedium(data.medium) &&
+        data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 20 &&
+        data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 100 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPaymentRecord(data) {
+      return data.keys().hasAll(['studentUid', 'studentName', 'grade', 'medium', 'monthIndex', 'monthName', 'amount', 'referenceNo', 'status', 'aiSummary', 'createdAt']) &&
+        data.keys().hasOnly(['studentUid', 'studentName', 'grade', 'medium', 'monthIndex', 'monthName', 'amount', 'referenceNo', 'status', 'aiSummary', 'createdAt']) &&
+        data.studentUid is string && data.studentUid.size() >= 1 && data.studentUid.size() <= 128 &&
+        data.studentUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100 &&
+        isValidGrade(data.grade) &&
+        isValidMedium(data.medium) &&
+        data.monthIndex is int && data.monthIndex >= 0 && data.monthIndex <= 11 &&
+        data.monthName is string && data.monthName.size() >= 3 && data.monthName.size() <= 30 &&
+        data.amount is number && data.amount >= 0 && data.amount <= 1000000 &&
+        data.referenceNo is string && data.referenceNo.size() >= 2 && data.referenceNo.size() <= 100 &&
+        data.status is string && data.status.size() <= 20 && data.status in ['verified', 'rejected'] &&
+        data.aiSummary is string && data.aiSummary.size() >= 2 && data.aiSummary.size() <= 500 &&
+        data.createdAt is timestamp;
+    }
+
+    // Admins Collection (Read-only for self/admin, no client writes)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Students Collection
+    match /students/{studentId} {
+      allow get: if isSignedIn() && isValidId(studentId) && (isOwner(studentId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(studentId) &&
+        isValidStudentProfile(incoming()) &&
+        studentId == request.auth.uid &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(studentId) &&
+        isValidStudentProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() ||
+          (isOwner(studentId) && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'grade', 'medium']))
+        );
+      allow delete: if isAdmin() && isValidId(studentId);
+
+      // Isolated PII Subcollection (Master Gate enforced)
+      match /private/{docId} {
+        allow get: if isSignedIn() &&
+          isValidId(studentId) &&
+          isValidId(docId) &&
+          (isOwner(studentId) || isAdmin()) &&
+          exists(/databases/$(database)/documents/students/$(studentId)) &&
+          get(/databases/$(database)/documents/students/$(studentId)).data.uid == studentId;
+        allow list: if false;
+        allow create: if isVerifiedUser() &&
+          isValidId(studentId) &&
+          isValidId(docId) &&
+          isOwner(studentId) &&
+          isValidStudentPrivate(incoming()) &&
+          incoming().uid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/students/$(studentId)) &&
+          get(/databases/$(database)/documents/students/$(studentId)).data.uid == request.auth.uid;
+        allow update: if isVerifiedUser() &&
+          isValidId(studentId) &&
+          isValidId(docId) &&
+          isValidStudentPrivate(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          exists(/databases/$(database)/documents/students/$(studentId)) &&
+          get(/databases/$(database)/documents/students/$(studentId)).data.uid == studentId && (
+            isAdmin() ||
+            (isOwner(studentId) && incoming().diff(existing()).affectedKeys().hasOnly(['whatsapp']))
+          );
+        allow delete: if isAdmin() && isValidId(studentId) && isValidId(docId);
+      }
+    }
+
+    // Class Materials (Lessons, Assignments, Exam Questions)
+    match /materials/{materialId} {
+      allow get: if isSignedIn() && isValidId(materialId) && (
+        isAdmin() ||
+        (exists(/databases/$(database)/documents/students/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/students/$(request.auth.uid)).data.grade == resource.data.grade &&
+         get(/databases/$(database)/documents/students/$(request.auth.uid)).data.medium == resource.data.medium)
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.grade in ['Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11']
+      );
+      allow create: if isAdmin() &&
+        isValidId(materialId) &&
+        isValidClassMaterial(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(materialId) &&
+        isValidClassMaterial(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'category', 'grade', 'medium', 'subject', 'dueDate']);
+      allow delete: if isAdmin() && isValidId(materialId);
+    }
+
+    // Zoom Sessions
+    match /zoomSessions/{sessionId} {
+      allow get: if isSignedIn() && isValidId(sessionId) && (
+        isAdmin() ||
+        (exists(/databases/$(database)/documents/students/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/students/$(request.auth.uid)).data.grade == resource.data.grade &&
+         get(/databases/$(database)/documents/students/$(request.auth.uid)).data.medium == resource.data.medium)
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.grade in ['Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11']
+      );
+      allow create: if isAdmin() &&
+        isValidId(sessionId) &&
+        isValidZoomSession(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(sessionId) &&
+        isValidZoomSession(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'scheduleTime', 'zoomUrl']);
+      allow delete: if isAdmin() && isValidId(sessionId);
+    }
+
+    // Attendance Records
+    match /attendance/{attendanceId} {
+      allow get: if isSignedIn() && isValidId(attendanceId) && (resource.data.studentUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.studentUid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(attendanceId) &&
+        isValidAttendanceRecord(incoming()) &&
+        incoming().studentUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/students/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/students/$(request.auth.uid)).data.uid == request.auth.uid;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(attendanceId);
+    }
+
+    // Monthly Payment Records (Terminal state locked once verified)
+    match /payments/{paymentId} {
+      allow get: if isSignedIn() && isValidId(paymentId) && (resource.data.studentUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.studentUid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(paymentId) &&
+        isValidPaymentRecord(incoming()) &&
+        incoming().studentUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/students/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/students/$(request.auth.uid)).data.uid == request.auth.uid;
+      allow update: if isVerifiedUser() &&
+        isValidId(paymentId) &&
+        isValidPaymentRecord(incoming()) &&
+        incoming().studentUid == existing().studentUid &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() ||
+          (existing().status != 'verified' &&
+           existing().studentUid == request.auth.uid &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['referenceNo', 'status', 'aiSummary']))
+        );
+      allow delete: if isAdmin() && isValidId(paymentId);
+    }
+  }
+}
